@@ -49,7 +49,7 @@ void hip_pot::potCopyMetadata(eam *_pot, const int eam_style, std::vector<atom_t
     meta_i++;
   }
   for (_type_device_table_size i = 0; i < n_eles; i++) {
-    for (_type_device_table_size j = i; j < n_eles; j++) { // todo: [i, n_eles) => [0, i]
+    for (_type_device_table_size j = 0; j <=i; j++) {
       auto pair = eam_pot_loader->loadEamPhi(_pot_types[i], _pot_types[j]);
       assert(static_cast<bool>(pair != nullptr));
       p_tables_metadata[meta_i] = _type_device_pot_table_meta{
@@ -130,7 +130,7 @@ hip_pot::_type_device_pot hip_pot::potCopyHostToDevice(eam *_pot, const int eam_
     index++;
   }
   for (_type_device_table_size i = 0; i < n_eles; i++) {
-    for (_type_device_table_size j = i; j < n_eles; j++) { // todo: [i, n_eles) => [0, i]
+    for (_type_device_table_size j = 0; j <= i; j++) {
       auto pair = eam_pot_loader->loadEamPhi(_pot_types[i], _pot_types[j]);
       assert(static_cast<bool>(pair != nullptr));
       HIP_CHECK(hipMemcpy(spline_data_device_cursor, pair->spline, sizeof(_type_device_pot_spline) * (pair->n + 1),

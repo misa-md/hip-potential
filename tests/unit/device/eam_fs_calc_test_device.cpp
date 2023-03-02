@@ -45,7 +45,7 @@ __global__ void _kernelCheckEamFsSplineCopy(int ele_size, int data_size) {
     }
     // set pair energy splines
     for (hip_pot::_type_device_table_size j = i; j < ele_size; j++) {
-      int index = ele_size * i - (i + 1) * i / 2 + j;
+      int index = j * (j + 1) / 2 + i;
       auto pair = pot_table_pair_by_key(data_size, index);
       for (int k = 0; k < data_size; k++) {
         for (int s = 0; s < 7; s++) {
