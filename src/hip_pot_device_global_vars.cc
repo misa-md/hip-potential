@@ -4,6 +4,7 @@
 
 #include <hip/hip_runtime.h>
 
+#include "hip_pot.h"
 #include "hip_pot_dev_tables_compact.hpp"
 #include "hip_pot_device_global_vars.h"
 #include "hip_pot_macros.h"
@@ -31,7 +32,7 @@ __device__ __DEVICE_CONSTANT__ hip_pot::_type_device_pot_table_meta *pot_pair_ta
 #define POT_SYMBOL_COPY_SRC(ptr) &(ptr)
 #endif
 
-void set_device_variables(const hip_pot::_type_device_table_size n_eam_elements,
+void set_device_variables(const int eam_style, const hip_pot::_type_device_table_size n_eam_elements,
                           hip_pot::_type_device_pot_table_meta *metadata_ptr,
                           hip_pot::_type_device_pot_spline **spline_ptr) {
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_eam_eles), &(n_eam_elements), sizeof(hip_pot::_type_device_table_size)));
@@ -40,7 +41,11 @@ void set_device_variables(const hip_pot::_type_device_table_size n_eam_elements,
   const size_t meta_ptr_size = sizeof(hip_pot::_type_device_pot_table_meta *);
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_tables_metadata), &(dev_meta_ptr), meta_ptr_size));
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_ele_charge_table_metadata), &(dev_meta_ptr), meta_ptr_size));
-  dev_meta_ptr += n_eam_elements;
+  if (eam_style == EAM_STYLE_ALLOY) {
+    dev_meta_ptr += n_eam_elements;
+  } else if (eam_style == EAM_STYLE_FS) {
+    dev_meta_ptr += n_eam_elements * n_eam_elements;
+  }
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_embedded_energy_table_metadata), &(dev_meta_ptr), meta_ptr_size));
   dev_meta_ptr += n_eam_elements;
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_pair_table_metadata), &(dev_meta_ptr), meta_ptr_size));
@@ -51,7 +56,11 @@ void set_device_variables(const hip_pot::_type_device_table_size n_eam_elements,
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_tables), POT_SYMBOL_COPY_SRC(dev_spline_ptr), spline_ptr_size));
   HIP_CHECK(hipMemcpyToSymbol(HIP_SYMBOL(pot_table_ele_charge_density), POT_SYMBOL_COPY_SRC(dev_spline_ptr),
                               spline_ptr_size));
-  dev_spline_ptr += n_eam_elements;
+  if (eam_style == EAM_STYLE_ALLOY) {
+    dev_spline_ptr += n_eam_elements;
+  } else if (eam_style == EAM_STYLE_FS) {
+    dev_spline_ptr += n_eam_elements * n_eam_elements;
+  }
   HIP_CHECK(
       hipMemcpyToSymbol(HIP_SYMBOL(pot_table_embedded_energy), POT_SYMBOL_COPY_SRC(dev_spline_ptr), spline_ptr_size));
   dev_spline_ptr += n_eam_elements;

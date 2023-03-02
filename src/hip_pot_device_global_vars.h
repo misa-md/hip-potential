@@ -24,7 +24,7 @@
 
   // number of elements in potential
   extern __device__ __DEVICE_CONSTANT__ hip_pot::_type_device_table_size pot_eam_eles;
-
+  
   // metadata of each potential table.
   extern __device__ __DEVICE_CONSTANT__ hip_pot::_type_device_pot_table_meta *pot_tables_metadata;
   // origin data of electron charge density tables for multiple atomic elements on device.
@@ -36,12 +36,13 @@
 
   /**
    * set global variables via `hipMemcpyToSymbol` here, including elements size, metadata and spline data.
+   * \param eam_style the eam style: EAM_STYLE_FS (eam/fs) or EAM_STYLE_ALLOY (eam/alloy).
    * \param n_eam_elements number of elements on eam potential system
    * \param metadata_ptr metadata of the eam potential data and spine.
    * \param spline_ptr spline data of eam potential. It must be a device array in incompact mode,
    *   it must be a host array in compact mode.
    */
-  void set_device_variables(const hip_pot::_type_device_table_size n_eam_elements,
+  void set_device_variables(const int eam_style, const hip_pot::_type_device_table_size n_eam_elements,
                             hip_pot::_type_device_pot_table_meta *metadata_ptr,
                             hip_pot::_type_device_pot_spline **spline_ptr);
 

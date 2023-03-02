@@ -9,8 +9,8 @@
 
 TEST_F(EamPotTest, hip_pot_init_test) {
   auto _pot_types = std::vector<atom_type::_type_atomic_no>{0, 1, 2};
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
   hip_pot::destroyDevicePotTables(d_pot);
 }
 
@@ -43,8 +43,8 @@ TEST_F(EamPotTest, hip_pot_check_spline_copy_test) {
     }
   }
 
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
   checkPotSplinesCopy(ELE_SIZE, DATA_SIZE);
   hip_pot::destroyDevicePotTables(d_pot);
 }
@@ -55,8 +55,8 @@ TEST_F(EamPotTest, hip_pot_force_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
   const double lattice_const = 2.85532 * 2.85532;
@@ -88,8 +88,8 @@ TEST_F(EamPotTest, hip_pot_force_single_type_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
   const double lattice_const = 2.85532 * 2.85532;
@@ -119,8 +119,8 @@ TEST_F(EamPotTest, hip_pot_eam_elec_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
   const double lattice_const = 2.85532 * 2.85532;
@@ -147,8 +147,8 @@ TEST_F(EamPotTest, hip_pot_eam_dEmbed_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
 

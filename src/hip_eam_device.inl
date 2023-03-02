@@ -8,6 +8,7 @@
 #include "hip_pot_device_global_vars.h"
 #include "hip_pot_macros.h"
 
+template <int POT_TYPE>
 __device__ HIP_POT_INLINE double hip_pot::hipToForce(const atom_type::_type_prop_key key_from,
                                                      const atom_type::_type_prop_key key_to, const double dist2,
                                                      const double df_from, const double df_to) {
@@ -16,8 +17,18 @@ __device__ HIP_POT_INLINE double hip_pot::hipToForce(const atom_type::_type_prop
 
   const double r = sqrt(dist2);
   const _device_spline_data phi_s = devicePhiSplineByType(key_from, key_to, r);
-  const _device_spline_data ele_from_s = deviceRhoSpline(key_from, r);
-  const _device_spline_data ele_to_s = deviceRhoSpline(key_to, r);
+
+  hip_pot::_type_device_table_size ele_from_s_index = 0;
+  hip_pot::_type_device_table_size ele_to_s_index = 0;
+  if (POT_TYPE == EAM_STYLE_ALLOY) {
+    ele_from_s_index = deviceRhoSplineIndexAlloy(key_from);
+    ele_to_s_index = deviceRhoSplineIndexAlloy(key_to);
+  } else if (POT_TYPE == EAM_STYLE_FS) {
+    ele_from_s_index = deviceRhoSplineIndexFs(key_from, key_to);
+    ele_to_s_index = deviceRhoSplineIndexFs(key_to, key_from);
+  }
+  const _device_spline_data ele_from_s = deviceRhoSpline(ele_from_s_index, r);
+  const _device_spline_data ele_to_s = deviceRhoSpline(ele_to_s_index, r);
 
   z2 = ((phi_s.spline[3] * phi_s.p + phi_s.spline[4]) * phi_s.p + phi_s.spline[5]) * phi_s.p + phi_s.spline[6];
   // z2 = phi*r
@@ -40,12 +51,19 @@ __device__ HIP_POT_INLINE double hip_pot::hipToForce(const atom_type::_type_prop
 /**
  * special optimization for force calculation if "from type" and "to type" are the same.
  */
-template <typename T>
+template <typename T, int POT_TYPE>
 __device__ HIP_POT_INLINE T hip_pot::hipToForceSingleType(const atom_type::_type_prop_key key, const T dist2,
                                                           const T df_from, const T df_to) {
   const T r = sqrt(dist2);
   const _device_spline_data phi_s = devicePhiSplineByType(key, key, r);
-  const _device_spline_data ele_s = deviceRhoSpline(key, r);
+
+  hip_pot::_type_device_table_size ele_s_index = 0;
+  if (POT_TYPE == EAM_STYLE_ALLOY) {
+    ele_s_index = deviceRhoSplineIndexAlloy(key);
+  } else if (POT_TYPE == EAM_STYLE_FS) {
+    ele_s_index = deviceRhoSplineIndexFs(key, key);
+  }
+  const _device_spline_data ele_s = deviceRhoSpline(ele_s_index, r);
 
   const T z2 = ((phi_s.spline[3] * phi_s.p + phi_s.spline[4]) * phi_s.p + phi_s.spline[5]) * phi_s.p + phi_s.spline[6];
   // z2 = phi*r
@@ -71,21 +89,29 @@ __device__ HIP_POT_INLINE T hip_pot::hipToForceSingleType(const atom_type::_type
  * By setting ALLOW_WARP_DIVERGENCE to false can avoid this side effect,
  * if there are atom pairs having the same types and other atom pairs having different types in a warp.
  */
-template <typename T, bool ALLOW_WARP_DIVERGENCE = true>
+template <typename T, int POT_TYPE, bool ALLOW_WARP_DIVERGENCE>
 __device__ HIP_POT_INLINE T hip_pot::hipToForceAdaptive(const atom_type::_type_prop_key key_from,
                                                         const atom_type::_type_prop_key key_to, const T dist2,
                                                         const T df_from, const T df_to) {
   if (ALLOW_WARP_DIVERGENCE && key_from == key_to) {
-    return hipToForceSingleType<T>(key_from, dist2, df_from, df_to);
+    return hipToForceSingleType<T, POT_TYPE>(key_from, dist2, df_from, df_to);
   } else {
-    return hip_pot::hipToForce(key_from, key_to, dist2, df_from, df_to);
+    return hip_pot::hipToForce<POT_TYPE>(key_from, key_to, dist2, df_from, df_to);
   }
 }
 
 __device__ HIP_POT_INLINE double hip_pot::hipChargeDensity(const atom_type::_type_prop_key _atom_key,
                                                            const double dist2) {
   const double r = sqrt(dist2);
-  const _device_spline_data s = deviceRhoSpline(_atom_key, r);
+  const _device_spline_data s = deviceRhoSpline(deviceRhoSplineIndexAlloy(_atom_key), r);
+  return ((s.spline[3] * s.p + s.spline[4]) * s.p + s.spline[5]) * s.p + s.spline[6];
+}
+
+__device__ HIP_POT_INLINE double hip_pot::hipChargeDensity(const atom_type::_type_prop_key _atom_key_me,
+                                                           const atom_type::_type_prop_key _atom_key_nei,
+                                                           const double dist2) {
+  const double r = sqrt(dist2);
+  const _device_spline_data s = deviceRhoSpline(deviceRhoSplineIndexFs(_atom_key_me, _atom_key_nei), r);
   return ((s.spline[3] * s.p + s.spline[4]) * s.p + s.spline[5]) * s.p + s.spline[6];
 }
 
@@ -108,16 +134,35 @@ __device__ HIP_POT_INLINE double hip_pot::hipPairPotential(const atom_type::_typ
 }
 
 // make instance of template functions:
-template __device__ HIP_POT_INLINE double hip_pot::hipToForceSingleType<double>(const atom_type::_type_prop_key key,
-                                                                                const double dist2,
-                                                                                const double df_from,
-                                                                                const double df_to);
+template __device__ HIP_POT_INLINE double hip_pot::hipToForce<EAM_STYLE_ALLOY>(const atom_type::_type_prop_key key_from,
+                                                                               const atom_type::_type_prop_key key_to,
+                                                                               const double dist2, const double df_from,
+                                                                               const double df_to);
+template __device__ HIP_POT_INLINE double hip_pot::hipToForce<EAM_STYLE_FS>(const atom_type::_type_prop_key key_from,
+                                                                            const atom_type::_type_prop_key key_to,
+                                                                            const double dist2, const double df_from,
+                                                                            const double df_to);
 
 template __device__ HIP_POT_INLINE double
-hip_pot::hipToForceAdaptive<double, false>(const atom_type::_type_prop_key key_from,
-                                           const atom_type::_type_prop_key key_to, const double dist2,
-                                           const double df_from, const double df_to);
+hip_pot::hipToForceSingleType<double, EAM_STYLE_ALLOY>(const atom_type::_type_prop_key key, const double dist2,
+                                                       const double df_from, const double df_to);
 template __device__ HIP_POT_INLINE double
-hip_pot::hipToForceAdaptive<double, true>(const atom_type::_type_prop_key key_from,
-                                          const atom_type::_type_prop_key key_to, const double dist2,
-                                          const double df_from, const double df_to);
+hip_pot::hipToForceSingleType<double, EAM_STYLE_FS>(const atom_type::_type_prop_key key, const double dist2,
+                                                    const double df_from, const double df_to);
+
+template __device__ HIP_POT_INLINE double
+hip_pot::hipToForceAdaptive<double, EAM_STYLE_ALLOY, false>(const atom_type::_type_prop_key key_from,
+                                                            const atom_type::_type_prop_key key_to, const double dist2,
+                                                            const double df_from, const double df_to);
+template __device__ HIP_POT_INLINE double
+hip_pot::hipToForceAdaptive<double, EAM_STYLE_ALLOY, true>(const atom_type::_type_prop_key key_from,
+                                                           const atom_type::_type_prop_key key_to, const double dist2,
+                                                           const double df_from, const double df_to);
+template __device__ HIP_POT_INLINE double
+hip_pot::hipToForceAdaptive<double, EAM_STYLE_FS, false>(const atom_type::_type_prop_key key_from,
+                                                         const atom_type::_type_prop_key key_to, const double dist2,
+                                                         const double df_from, const double df_to);
+template __device__ HIP_POT_INLINE double
+hip_pot::hipToForceAdaptive<double, EAM_STYLE_FS, true>(const atom_type::_type_prop_key key_from,
+                                                        const atom_type::_type_prop_key key_to, const double dist2,
+                                                        const double df_from, const double df_to);

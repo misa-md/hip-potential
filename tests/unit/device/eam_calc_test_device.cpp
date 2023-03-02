@@ -60,7 +60,7 @@ __global__ void _kernelEamForce(atom_type::_type_prop_key *key_from, atom_type::
   int id = hipBlockDim_x * hipBlockIdx_x + hipThreadIdx_x; // global thread id
   int threads = hipGridDim_x * hipBlockDim_x;              // total threads
   for (int i = id; i < len; i += threads) {
-    forces[i] = hip_pot::hipToForce(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
+    forces[i] = hip_pot::hipToForce<EAM_STYLE_ALLOY>(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
   }
 }
 
@@ -69,7 +69,8 @@ __global__ void _kernelEamForceSingleType(atom_type::_type_prop_key *key_from, a
   int id = hipBlockDim_x * hipBlockIdx_x + hipThreadIdx_x; // global thread id
   int threads = hipGridDim_x * hipBlockDim_x;              // total threads
   for (int i = id; i < len; i += threads) {
-    forces[i] = hip_pot::hipToForceAdaptive(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
+    forces[i] =
+        hip_pot::hipToForceAdaptive<double, EAM_STYLE_ALLOY>(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
   }
 }
 

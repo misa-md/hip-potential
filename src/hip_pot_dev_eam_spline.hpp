@@ -25,11 +25,26 @@ __device__ __forceinline__ _device_spline_data findSpline(const hip_pot::_type_d
   return _device_spline_data{&(spline[m][0]), p};
 }
 
-// find electron density spline
-__device__ __forceinline__ _device_spline_data deviceRhoSpline(const atom_type::_type_prop_key key,
+// get electron density spline index for eam/alloy potential
+__device__ __forceinline__ hip_pot::_type_device_table_size
+deviceRhoSplineIndexAlloy(const atom_type::_type_prop_key key_nei) {
+  const hip_pot::_type_device_table_size index = key_nei;
+  return index;
+}
+
+// find electron density spline index for eam/fs potential
+__device__ __forceinline__ hip_pot::_type_device_table_size
+deviceRhoSplineIndexFs(const atom_type::_type_prop_key key_me, const atom_type::_type_prop_key key_nei) {
+  const hip_pot::_type_device_table_size index = pot_eam_eles * key_nei + key_me; // todo: pot_eam_eles is global var.
+  return index;
+}
+
+// find electron density spline for eam/alloy or eam/fs potentia,
+// the index can be calculated by deviceRhoSplineIndexAlloy or deviceRhoSplineIndexFs.
+__device__ __forceinline__ _device_spline_data deviceRhoSpline(const hip_pot::_type_device_table_size index,
                                                                hip_pot::_type_device_pot_table_item v) {
-  const hip_pot::_type_device_pot_table_meta meta = pot_ele_charge_table_metadata[key];
-  const hip_pot::_type_device_pot_spline *spline = pot_table_ele_charge_density_by_key(meta.n, key);
+  const hip_pot::_type_device_pot_table_meta meta = pot_ele_charge_table_metadata[index];
+  const hip_pot::_type_device_pot_spline *spline = pot_table_ele_charge_density_by_key(meta.n, index);
   return findSpline(v, spline, meta);
 }
 
