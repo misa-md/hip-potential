@@ -6,6 +6,7 @@
 
 #include "eam_calc_test_device.h"
 #include "hip_eam_device.h"
+#include "hip_pot_dev_eam_spline.hpp"
 #include "hip_pot_dev_tables_compact.hpp"
 #include "hip_pot_device_global_vars.h"
 #include "hip_pot_macros.h"
@@ -45,7 +46,7 @@ __global__ void _kernelCheckEamFsSplineCopy(int ele_size, int data_size) {
     }
     // set pair energy splines
     for (hip_pot::_type_device_table_size j = i; j < ele_size; j++) {
-      int index = ele_size * i - (i + 1) * i / 2 + j;
+      const int index = devicePhiSplineIndex(i, j);
       auto pair = pot_table_pair_by_key(data_size, index);
       for (int k = 0; k < data_size; k++) {
         for (int s = 0; s < 7; s++) {
