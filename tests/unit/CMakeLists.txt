@@ -5,6 +5,7 @@ set(TEST_HEADER_FILES
 set(TEST_SOURCE_FILES
         main.cpp
         hip_pot_test.cpp
+        hip_fs_pot_test.cpp
         )
 
 set(DEVICE_TEST_LIB_NAME "hip_pot_device")
