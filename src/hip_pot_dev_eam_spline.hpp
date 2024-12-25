@@ -56,21 +56,28 @@ __device__ __forceinline__ _device_spline_data deviceEmbedSpline(const atom_type
   return findSpline(v, spline, meta);
 }
 
-// find pair potential spline.
-__device__ __forceinline__ _device_spline_data devicePhiSplineByType(atom_type::_type_prop_key key_from,
-                                                                     atom_type::_type_prop_key key_to,
-                                                                      hip_pot::_type_device_pot_table_item v) {
+// It returns the index for the phi table in eam potential.
+__device__ __forceinline__ hip_pot::_type_device_table_size
+devicePhiSplineIndex(const atom_type::_type_prop_key key_from, const atom_type::_type_prop_key key_to) {
   // for example:
   // FeFe  FeCu  CuCu  FeNi  CuNi  NiNi
   // (0,0) (0,1) (1,1) (0,2) (1,2) (2,2)
   //   0,    1,   2,    3,    4,    5
   // for (i,j) pair, we have: index = [N + (N-1) + (N-i+1)] + (j-i+1) - 1 = Ni-(i+1)*i/2+j
-//   const hip_pot::_type_device_table_size index = pot_eam_eles * key_from - (key_from + 1) * key_from / 2 + key_to;
+  //   const hip_pot::_type_device_table_size index = pot_eam_eles * key_from - (key_from + 1) * key_from / 2 + key_to;
   hip_pot::_type_device_table_size index;
   index = key_from * (key_from + 1) / 2 + key_to;
   if (key_from < key_to) {
     index = key_to * (key_to + 1) / 2 + key_from;
   }
+  return index;
+}
+
+// find pair potential spline.
+__device__ __forceinline__ _device_spline_data devicePhiSplineByType(atom_type::_type_prop_key key_from,
+                                                                     atom_type::_type_prop_key key_to,
+                                                                     hip_pot::_type_device_pot_table_item v) {
+  const hip_pot::_type_device_table_size index = devicePhiSplineIndex(key_from, key_to);
   const hip_pot::_type_device_pot_table_meta meta = pot_pair_table_metadata[index];
   const hip_pot::_type_device_pot_spline *spline = pot_table_pair_by_key(meta.n, index);
   return findSpline(v, spline, meta);
