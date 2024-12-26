@@ -6,6 +6,7 @@
 
 #include "eam_calc_test_device.h"
 #include "hip_eam_device.h"
+#include "hip_pot_dev_eam_spline.hpp"
 #include "hip_pot_dev_tables_compact.hpp"
 #include "hip_pot_device_global_vars.h"
 #include "hip_pot_macros.h"
@@ -37,7 +38,7 @@ __global__ void _kernelCheckSplineCopy(int ele_size, int data_size) {
     }
     // set pair energy splines
     for (hip_pot::_type_device_table_size j = i; j < ele_size; j++) {
-      int index = ele_size * i - (i + 1) * i / 2 + j;
+      const int index = devicePhiSplineIndex(i, j);
       auto pair = pot_table_pair_by_key(data_size, index);
       for (int k = 0; k < data_size; k++) {
         for (int s = 0; s < 7; s++) {
@@ -55,25 +56,28 @@ void checkPotSplinesCopy(int ele_size, int data_size) {
   hipLaunchKernelGGL(_kernelCheckSplineCopy, dim3(16, 1), dim3(1, 1), 0, 0, ele_size, data_size);
 }
 
+template <int EAM_STYLE>
 __global__ void _kernelEamForce(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to, double *df_from,
                                 double *df_to, double *dist2, double *forces, size_t len) {
   int id = hipBlockDim_x * hipBlockIdx_x + hipThreadIdx_x; // global thread id
   int threads = hipGridDim_x * hipBlockDim_x;              // total threads
   for (int i = id; i < len; i += threads) {
-    forces[i] = hip_pot::hipToForce(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
+    forces[i] = hip_pot::hipToForce<EAM_STYLE>(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
   }
 }
 
+template <int EAM_STYLE>
 __global__ void _kernelEamForceSingleType(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to,
                                           double *df_from, double *df_to, double *dist2, double *forces, size_t len) {
   int id = hipBlockDim_x * hipBlockIdx_x + hipThreadIdx_x; // global thread id
   int threads = hipGridDim_x * hipBlockDim_x;              // total threads
   for (int i = id; i < len; i += threads) {
-    forces[i] = hip_pot::hipToForceAdaptive(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
+    forces[i] =
+        (hip_pot::hipToForceAdaptive<double, EAM_STYLE>)(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
   }
 }
 
-template <bool SINGLE_TYPE>
+template <int EAM_STYLE, bool SINGLE_TYPE>
 void deviceForce(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to, double *df_from, double *df_to,
                  double *dist2, double *forces, size_t len) {
   const size_t B = 512; // blocks
@@ -100,11 +104,11 @@ void deviceForce(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key 
   HIP_CHECK(hipMemcpy(deviceDist2, dist2, len * sizeof(double), hipMemcpyHostToDevice));
 
   if (SINGLE_TYPE) {
-    hipLaunchKernelGGL(_kernelEamForceSingleType, dim3(B, 1), dim3(T, 1), 0, 0, deviceKeyFrom, deviceKeyTo,
+    hipLaunchKernelGGL(_kernelEamForceSingleType<EAM_STYLE>, dim3(B, 1), dim3(T, 1), 0, 0, deviceKeyFrom, deviceKeyTo,
                        deviceDfFrom, deviceDfTo, deviceDist2, deviceForces, len);
   } else {
-    hipLaunchKernelGGL(_kernelEamForce, dim3(B, 1), dim3(T, 1), 0, 0, deviceKeyFrom, deviceKeyTo, deviceDfFrom,
-                       deviceDfTo, deviceDist2, deviceForces, len);
+    hipLaunchKernelGGL(_kernelEamForce<EAM_STYLE>, dim3(B, 1), dim3(T, 1), 0, 0, deviceKeyFrom, deviceKeyTo,
+                       deviceDfFrom, deviceDfTo, deviceDist2, deviceForces, len);
   }
 
   HIP_CHECK(hipMemcpy(forces, deviceForces, len * sizeof(double), hipMemcpyDeviceToHost));
@@ -117,14 +121,25 @@ void deviceForce(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key 
   HIP_CHECK(hipFree(deviceForces));
 }
 
-template void deviceForce<true>(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to, double *df_from,
-                                double *df_to, double *dist2, double *forces, size_t len);
+template void deviceForce<EAM_STYLE_ALLOY, true>(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to,
+                                                 double *df_from, double *df_to, double *dist2, double *forces,
+                                                 size_t len);
 
-template void deviceForce<false>(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to,
-                                 double *df_from, double *df_to, double *dist2, double *forces, size_t len);
+template void deviceForce<EAM_STYLE_ALLOY, false>(atom_type::_type_prop_key *key_from,
+                                                  atom_type::_type_prop_key *key_to, double *df_from, double *df_to,
+                                                  double *dist2, double *forces, size_t len);
 
-__global__ void _kernelEamChargeDensity(const atom_type::_type_prop_key *keys, const double *dist2, double *rhos,
-                                        size_t len) {
+template void deviceForce<EAM_STYLE_FS, true>(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to,
+                                              double *df_from, double *df_to, double *dist2, double *forces,
+                                              size_t len);
+
+template void deviceForce<EAM_STYLE_FS, false>(atom_type::_type_prop_key *key_from, atom_type::_type_prop_key *key_to,
+                                               double *df_from, double *df_to, double *dist2, double *forces,
+                                               size_t len);
+
+// kernel for eam/alloy
+__global__ void _kernelEamChargeDensityAlloy(const atom_type::_type_prop_key *keys, const double *dist2, double *rhos,
+                                             size_t len) {
   int id = hipBlockDim_x * hipBlockIdx_x + hipThreadIdx_x; // global thread id
   int threads = hipGridDim_x * hipBlockDim_x;              // total threads
   for (int i = id; i < len; i += threads) {
@@ -132,6 +147,7 @@ __global__ void _kernelEamChargeDensity(const atom_type::_type_prop_key *keys, c
   }
 }
 
+// for eam/alloy
 void deviceEamChargeDensity(atom_type::_type_prop_key *keys, double *dist2, double *rhos, size_t len) {
   const size_t B = 512;
   const size_t T = 128;
@@ -147,7 +163,8 @@ void deviceEamChargeDensity(atom_type::_type_prop_key *keys, double *dist2, doub
   HIP_CHECK(hipMemcpy(deviceKeys, keys, len * sizeof(atom_type::_type_prop_key), hipMemcpyHostToDevice));
   HIP_CHECK(hipMemcpy(deviceDist2, dist2, len * sizeof(double), hipMemcpyHostToDevice));
 
-  hipLaunchKernelGGL(_kernelEamChargeDensity, dim3(B, 1), dim3(T, 1), 0, 0, deviceKeys, deviceDist2, deviceRhos, len);
+  hipLaunchKernelGGL(_kernelEamChargeDensityAlloy, dim3(B, 1), dim3(T, 1), 0, 0, deviceKeys, deviceDist2, deviceRhos,
+                     len);
 
   HIP_CHECK(hipMemcpy(rhos, deviceRhos, len * sizeof(double), hipMemcpyDeviceToHost));
 

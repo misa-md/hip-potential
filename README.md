@@ -17,12 +17,11 @@ pkg install
 ### Build hip-potential
 For AMD GPU and DCU:
 ```bash
-cmake -B./build-hip-pot -S./
+cmake -B ./build-hip-pot -S ./ -DHIP_HIPCC_FLAGS="-fgpu-rdc" -DCMAKE_CXX_FLAGS="-fgpu-rdc"
 cmake --build ./build-hip-pot/ -j 4
 ```
 For NVIDIA GPU and CUDA:
 ```bash
-pkg install
 export CUDA_PATH=/opt/tools/cuda/10.0 # change to your CUDA path
 export HIP_PATH=/opt/compilers/rocm/4.2.0 # change to your HIP path
 export HIP_PLATFORM=nvidia

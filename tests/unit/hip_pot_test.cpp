@@ -9,8 +9,8 @@
 
 TEST_F(EamPotTest, hip_pot_init_test) {
   auto _pot_types = std::vector<atom_type::_type_atomic_no>{0, 1, 2};
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
   hip_pot::destroyDevicePotTables(d_pot);
 }
 
@@ -18,10 +18,11 @@ TEST_F(EamPotTest, hip_pot_check_spline_copy_test) {
   auto _pot_types = std::vector<atom_type::_type_atomic_no>{0, 1, 2};
 
   double fd = 0.0;
+  EamPotTableLoaderApi *eam_pot_loader = _pot->eam_pot_loader;
   for (hip_pot::_type_device_table_size i = 0; i < ELE_SIZE; i++) {
     // set elec and embed energy splines
-    auto elec = _pot->electron_density.getEamItemByType(_pot_types[i]);
-    auto emb = _pot->embedded.getEamItemByType(_pot_types[i]);
+    auto elec = eam_pot_loader->loadElectronDensity(_pot_types[i]);
+    auto emb = eam_pot_loader->loadEmbedded(_pot_types[i]);
     for (int k = 0; k < DATA_SIZE; k++) {
       for (int s = 0; s < 7; s++) {
         elec->spline[k][s] = fd;
@@ -32,7 +33,7 @@ TEST_F(EamPotTest, hip_pot_check_spline_copy_test) {
     }
     // set pair energy splines
     for (hip_pot::_type_device_table_size j = i; j < ELE_SIZE; j++) {
-      auto pair = _pot->eam_phi.getPhiByEamPhiByType(_pot_types[i], _pot_types[j]);
+      auto pair = eam_pot_loader->loadEamPhi(_pot_types[i], _pot_types[j]);
       for (int k = 0; k < DATA_SIZE; k++) {
         for (int s = 0; s < 7; s++) {
           pair->spline[k][s] = fd;
@@ -42,8 +43,8 @@ TEST_F(EamPotTest, hip_pot_check_spline_copy_test) {
     }
   }
 
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
   checkPotSplinesCopy(ELE_SIZE, DATA_SIZE);
   hip_pot::destroyDevicePotTables(d_pot);
 }
@@ -54,8 +55,8 @@ TEST_F(EamPotTest, hip_pot_force_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
   const double lattice_const = 2.85532 * 2.85532;
@@ -71,7 +72,7 @@ TEST_F(EamPotTest, hip_pot_force_test) {
   double force_device[LEN];
 
   // test hip_pot::hipToForce
-  deviceForce<false>(key_from, key_to, df_from, df_to, dist2, force_device, LEN);
+  deviceForce<EAM_STYLE_ALLOY, false>(key_from, key_to, df_from, df_to, dist2, force_device, LEN);
   for (int i = 0; i < LEN; i++) {
     double force_host = _pot->toForce(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
     EXPECT_DOUBLE_EQ(force_host, force_device[i]);
@@ -87,8 +88,8 @@ TEST_F(EamPotTest, hip_pot_force_single_type_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
   const double lattice_const = 2.85532 * 2.85532;
@@ -104,7 +105,7 @@ TEST_F(EamPotTest, hip_pot_force_single_type_test) {
   double force_device[LEN];
 
   // test hip_pot::hipToForceWrapper
-  deviceForce<true>(key_from, key_to, df_from, df_to, dist2, force_device, LEN);
+  deviceForce<EAM_STYLE_ALLOY, true>(key_from, key_to, df_from, df_to, dist2, force_device, LEN);
   for (int i = 0; i < LEN; i++) {
     double force_host = _pot->toForce(key_from[i], key_to[i], dist2[i], df_from[i], df_to[i]);
     EXPECT_DOUBLE_EQ(force_host, force_device[i]);
@@ -118,8 +119,8 @@ TEST_F(EamPotTest, hip_pot_eam_elec_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
   const double lattice_const = 2.85532 * 2.85532;
@@ -146,8 +147,8 @@ TEST_F(EamPotTest, hip_pot_eam_dEmbed_test) {
     _pot_types[i] = prop_key_list[i];
   }
   // init
-  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, _pot_types);
-  hip_pot::assignDevicePot(d_pot);
+  hip_pot::_type_device_pot d_pot = hip_pot::potCopyHostToDevice(_pot, EAM_STYLE_ALLOY, _pot_types);
+  hip_pot::assignDevicePot(EAM_STYLE_ALLOY, d_pot);
 
   constexpr size_t LEN = 8;
 
