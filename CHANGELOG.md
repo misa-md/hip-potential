@@ -1,16 +1,22 @@
 <a name="unreleased"></a>
 ## [Unreleased]
 
+
+<a name="v0.4.0"></a>
+## [v0.4.0] - 2024-12-26
 ### Build
 - **pkg:** bump dependency potential to v0.3.0
 
 ### Docs
+- **changelog:** update changelog for v0.4.0
+- **changelog:** add git-chglog config and the generated CHANGELOG.md file
 - **readme:** update READMD.md: update code building document
 
 ### Feat
 - **eam:** support hip eam/fs potential calculation
 
 ### Merge
+- Merge pull request [#15](https://github.com/misa-md/hip-potential/issues/15) from misa-md/develop for v0.4.0 release
 - Merge pull request [#13](https://github.com/misa-md/hip-potential/issues/13) from misa-md/feature-eam-fs-potential
 - **eam-device:** Merge pull request [#14](https://github.com/misa-md/hip-potential/issues/14) from misa-md/feature-sequential-device-phi-index
 
@@ -22,6 +28,15 @@
 
 ### Test
 - **eam-device:** add unit tests for eam/fs deivce api: data copy, force and electron density calc
+
+### BREAKING CHANGE
+
+- add a new parameter `int eam_style` to api `potCopyMetadata`, `potCopyHostToDevice`
+  and `assignDevicePot`;
+- add `template <int POT_TYPE>` to device api `hipToForce`, `hipToForceSingleType`
+  and `hipToForceAdaptive`;
+- add a new api `hipChargeDensity(atom_a, atom_b, dist2)` for electron charge density
+  calculation of eam/fs.
 
 
 <a name="v0.3.1"></a>
@@ -152,7 +167,8 @@ to the element order in table file, instead of atomic id.
 - **eam-device:** add tests of device side eam calculation: force, elec density, embed energy derivative
 
 
-[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.4.0...HEAD
+[v0.4.0]: https://github.com/misa-md/hip-potential/compare/v0.3.1...v0.4.0
 [v0.3.1]: https://github.com/misa-md/hip-potential/compare/v0.3.0...v0.3.1
 [v0.3.0]: https://github.com/misa-md/hip-potential/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/misa-md/hip-potential/compare/v0.1.0...v0.2.0
