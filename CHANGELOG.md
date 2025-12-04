@@ -2,6 +2,19 @@
 ## [Unreleased]
 
 
+<a name="v0.5.0"></a>
+## [v0.5.0] - 2025-12-04
+### Build
+- **pkg:** bump googletest to v1.12.1 and potential to v0.4.0
+
+### Docs
+- **changelog:** update changelog for v0.5.0
+
+### Merge
+- Merge pull request [#18](https://github.com/misa-md/hip-potential/issues/18) from misa-md/develop
+- **pkg:** Merge pull request [#17](https://github.com/misa-md/hip-potential/issues/17) from misa-md/bump-potential-lib-v0.4.0
+
+
 <a name="v0.4.0"></a>
 ## [v0.4.0] - 2024-12-26
 ### Build
@@ -167,7 +180,8 @@ to the element order in table file, instead of atomic id.
 - **eam-device:** add tests of device side eam calculation: force, elec density, embed energy derivative
 
 
-[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.5.0...HEAD
+[v0.5.0]: https://github.com/misa-md/hip-potential/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/misa-md/hip-potential/compare/v0.3.1...v0.4.0
 [v0.3.1]: https://github.com/misa-md/hip-potential/compare/v0.3.0...v0.3.1
 [v0.3.0]: https://github.com/misa-md/hip-potential/compare/v0.2.0...v0.3.0
