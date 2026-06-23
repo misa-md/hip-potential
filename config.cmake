@@ -5,6 +5,7 @@ option(HIP_POT_DEVICE_API_INLINE_FLAG "Inline device potential api" OFF)
 
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Wall")
 set(CMAKE_C_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Wall")
+set(HIP_POT_LIB_BUILD_FLAGS "" CACHE STRING "build flags for the pot lib")
 
 if (CMAKE_BUILD_TYPE MATCHES "^(Debug|DEBUG|debug)$")
     set(HIP_POT_DEBUG_ENABLE_FLAG ON)

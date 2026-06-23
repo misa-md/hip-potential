@@ -29,6 +29,8 @@ else ()
             PRIVATE gtest gtest_main ${DEVICE_TEST_LIB_NAME} ${HIP_POT_EXTRA_LIBS}
             )
 endif ()
+# target_compile_options(${HIP_POT_UINT_TEST_NAME} PRIVATE ${HIP_POT_LIB_BUILD_FLAGS})
+target_link_options(${HIP_POT_UINT_TEST_NAME} PRIVATE ${HIP_POT_LIB_BUILD_FLAGS})
 
 # This is so you can do 'make test' to see all your tests run, instead of
 # manually running the executable runUnitTests to see those specific tests.
