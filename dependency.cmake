@@ -30,9 +30,17 @@ if (DEFINED HIP_PLATFORM)
         set(POT_NV_PLATFORM ON)
     endif ()
 endif ()
-if (NV_PLATFORM)
-    set(HIP_NVCC_FLAGS "${HIP_NVCC_FLAGS} -rdc=true")
-endif ()
+if(NOT HIP_POT_LIB_BUILD_FLAGS)
+    if (POT_NV_PLATFORM)
+        set(HIP_POT_LIB_BUILD_FLAGS "-rdc=true")
+        set(HIP_NVCC_FLAGS "${HIP_NVCC_FLAGS} ${HIP_POT_LIB_BUILD_FLAGS}")
+        set(HIP_HIPCC_FLAGS "${HIP_HIPCC_FLAGS} ${HIP_POT_LIB_BUILD_FLAGS}")
+    else ()
+         set(HIP_POT_LIB_BUILD_FLAGS "-fgpu-rdc") # for binary link
+         set(HIP_HIPCC_FLAGS "${HIP_HIPCC_FLAGS} ${HIP_POT_LIB_BUILD_FLAGS}") # for lib build
+    endif ()
+endif()
+message(STATUS "HIP_POT_LIB_BUILD_FLAGS: ${HIP_POT_LIB_BUILD_FLAGS}")
 
 ## check MPI
 if (HIP_POT_MPI_ENABLE_FLAG)
