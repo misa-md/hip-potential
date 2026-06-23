@@ -2,6 +2,19 @@
 ## [Unreleased]
 
 
+<a name="v0.5.1"></a>
+## [v0.5.1] - 2026-06-23
+### Build
+- **cmake:** automatically check platform and set RDC flag for library/binary building
+
+### Docs
+- **changelog:** update changelog for v0.5.1
+
+### Merge
+- Merge pull request [#20](https://github.com/misa-md/hip-potential/issues/20) from misa-md/develop
+- **cmake:** Merge pull request [#19](https://github.com/misa-md/hip-potential/issues/19) from misa-md/feature/build-project-with-rdc
+
+
 <a name="v0.5.0"></a>
 ## [v0.5.0] - 2025-12-04
 ### Build
@@ -180,7 +193,8 @@ to the element order in table file, instead of atomic id.
 - **eam-device:** add tests of device side eam calculation: force, elec density, embed energy derivative
 
 
-[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.5.1...HEAD
+[v0.5.1]: https://github.com/misa-md/hip-potential/compare/v0.5.0...v0.5.1
 [v0.5.0]: https://github.com/misa-md/hip-potential/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/misa-md/hip-potential/compare/v0.3.1...v0.4.0
 [v0.3.1]: https://github.com/misa-md/hip-potential/compare/v0.3.0...v0.3.1
