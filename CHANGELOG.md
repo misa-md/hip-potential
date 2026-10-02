@@ -2,6 +2,19 @@
 ## [Unreleased]
 
 
+<a name="v0.5.2"></a>
+## [v0.5.2] - 2026-10-02
+### Build
+- **pkg:** update urls of lib potential to use the gitHub paths
+
+### Docs
+- **changelog:** update changelog for v0.5.2
+
+### Merge
+- Merge pull request [#22](https://github.com/misa-md/hip-potential/issues/22) from misa-md/develop
+- **pkg:** Merge pull request [#21](https://github.com/misa-md/hip-potential/issues/21) from misa-md/build/lib-potential-gh-url
+
+
 <a name="v0.5.1"></a>
 ## [v0.5.1] - 2026-06-23
 ### Build
@@ -193,7 +206,8 @@ to the element order in table file, instead of atomic id.
 - **eam-device:** add tests of device side eam calculation: force, elec density, embed energy derivative
 
 
-[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/misa-md/hip-potential/compare/v0.5.2...HEAD
+[v0.5.2]: https://github.com/misa-md/hip-potential/compare/v0.5.1...v0.5.2
 [v0.5.1]: https://github.com/misa-md/hip-potential/compare/v0.5.0...v0.5.1
 [v0.5.0]: https://github.com/misa-md/hip-potential/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/misa-md/hip-potential/compare/v0.3.1...v0.4.0
