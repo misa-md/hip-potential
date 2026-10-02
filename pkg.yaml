@@ -4,10 +4,10 @@ version: 2
 args:
 
 
-pkg: "git.hpcer.dev/HPCer/CrystalMD/hip-potential"
+pkg: "github.com/misa-md/hip-potential"
 target: hip-pot
 
 dependencies:
   packages:
-    git.hpcer.dev/HPCer/MISA-MD/potential: {version: v0.4.0, target: pot}
+    github.com/misa-md/potential: {version: v0.4.0, target: pot}
     github.com/google/googletest: {version: release-1.12.1, target: GTest}
